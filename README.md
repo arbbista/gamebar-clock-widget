@@ -5,6 +5,7 @@ An Xbox Game Bar widget that shows the time with a stopwatch underneath. Pin it 
 ## Features
 - Clock in 24-hour or 12-hour format, with optional seconds
 - Stopwatch with start/pause and reset, optional tenths of a second. It keeps counting while hidden and survives restarts.
+- "Show stopwatch" setting: turn it off for a clock-only widget (its hotkeys are released too).
 - Settings window (the gear on the widget) for font, weight, sizes, color, background opacity, button placement and hotkeys. Changes apply live.
 - Global hotkeys through the Game Bar SDK. Defaults: `Ctrl+Alt+S` start/pause, `Ctrl+Alt+R` reset.
 - The widget window resizes itself to fit the text.

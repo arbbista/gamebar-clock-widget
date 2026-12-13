@@ -80,6 +80,10 @@
                 Style="{StaticResource SubtitleTextBlockStyle}"
                 Text="Stopwatch" />
             <ToggleSwitch
+                x:Name="StopwatchToggle"
+                Header="Show stopwatch"
+                Toggled="Toggle_Toggled" />
+            <ToggleSwitch
                 x:Name="TenthsToggle"
                 Header="Show tenths of a second"
                 Toggled="Toggle_Toggled" />

@@ -138,6 +138,7 @@ namespace GameBarClock
                 BackgroundSlider.Value = s.BackgroundOpacity;
                 Use24hToggle.IsOn = s.Use24h;
                 SecondsToggle.IsOn = s.ShowSeconds;
+                StopwatchToggle.IsOn = s.StopwatchEnabled;
                 TenthsToggle.IsOn = s.ShowTenths;
                 ButtonsCombo.SelectedIndex = s.ButtonsBeside ? 0 : 1;
                 HideButtonsToggle.IsOn = s.HideButtonsWhilePlaying;
@@ -179,6 +180,7 @@ namespace GameBarClock
             s.BackgroundOpacity = (int)Math.Round(BackgroundSlider.Value);
             s.Use24h = Use24hToggle.IsOn;
             s.ShowSeconds = SecondsToggle.IsOn;
+            s.StopwatchEnabled = StopwatchToggle.IsOn;
             s.ShowTenths = TenthsToggle.IsOn;
             s.ButtonsBeside = ButtonsCombo.SelectedIndex != 1;
             s.HideButtonsWhilePlaying = HideButtonsToggle.IsOn;
@@ -225,11 +227,23 @@ namespace GameBarClock
             DotOffsetXSlider.IsEnabled = s.DotEnabled;
             DotOffsetYSlider.IsEnabled = s.DotEnabled;
 
-            bool on = s.HotkeysEnabled;
+            // Stopwatch options (and its hotkeys) only matter while the stopwatch is shown.
+            bool stopwatch = s.StopwatchEnabled;
+            TimerSizeSlider.IsEnabled = stopwatch;
+            TenthsToggle.IsEnabled = stopwatch;
+            ButtonsCombo.IsEnabled = stopwatch;
+            HideButtonsToggle.IsEnabled = stopwatch;
+            HotkeysToggle.IsEnabled = stopwatch;
+
+            bool on = s.HotkeysEnabled && stopwatch;
             ModifiersCombo.IsEnabled = on;
             StartKeyCombo.IsEnabled = on;
             ResetKeyCombo.IsEnabled = on;
-            if (!on)
+            if (!stopwatch)
+            {
+                HotkeyHint.Text = "The stopwatch is hidden, so its hotkeys are off and the keys go to your game.";
+            }
+            else if (!on)
             {
                 HotkeyHint.Text = "Hotkeys are off. Open Game Bar (Win+G) to use the buttons.";
             }

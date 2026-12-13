@@ -70,11 +70,19 @@ namespace GameBarClock
             shutDown = true;
             try
             {
-                boundsLogTimer.Stop();
+                // Same thread rule as the clock: DispatcherTimer must be stopped on its own thread.
+                if (Dispatcher.HasThreadAccess)
+                {
+                    boundsLogTimer.Stop();
+                }
+                else
+                {
+                    var ignored = Dispatcher.RunAsync(CoreDispatcherPriority.High, () => boundsLogTimer.Stop());
+                }
             }
             catch (Exception ex)
             {
-                Log.Error("Center dot: stopping timer failed (likely called off the UI thread)", ex);
+                Log.Info("Center dot: timer not stopped, window already closed (" + ex.Message + ")");
             }
             SettingsStore.Changed -= SettingsStore_Changed;
             DotCommands.CenterRequested -= DotCommands_CenterRequested;

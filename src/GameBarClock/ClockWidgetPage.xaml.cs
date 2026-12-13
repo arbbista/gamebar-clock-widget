@@ -63,15 +63,7 @@ namespace GameBarClock
         /// <summary>Called by App when this widget's window closes or the app suspends (possibly off the UI thread).</summary>
         public void Shutdown()
         {
-            try
-            {
-                tickTimer.Stop();
-                resizeTimer.Stop();
-            }
-            catch (Exception ex)
-            {
-                Log.Error("Stopping timers failed (likely called off the UI thread)", ex);
-            }
+            StopTimers();
             StopHotkeys();
             SettingsStore.Changed -= SettingsStore_Changed;
             StopwatchState.Changed -= StopwatchState_Changed;
@@ -83,6 +75,34 @@ namespace GameBarClock
                 widget.PinnedChanged -= Widget_PinnedChanged;
             }
             Log.Info("Clock widget closed");
+        }
+
+        /// <summary>
+        /// DispatcherTimers can only be stopped on this window's thread. On suspend App calls
+        /// Shutdown from another thread, so hop over; if the window is already gone, so are the timers.
+        /// </summary>
+        private void StopTimers()
+        {
+            try
+            {
+                if (Dispatcher.HasThreadAccess)
+                {
+                    tickTimer.Stop();
+                    resizeTimer.Stop();
+                }
+                else
+                {
+                    var ignored = Dispatcher.RunAsync(CoreDispatcherPriority.High, () =>
+                    {
+                        tickTimer.Stop();
+                        resizeTimer.Stop();
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Info("Clock timers not stopped, window already closed (" + ex.Message + ")");
+            }
         }
 
         // ---------- Settings ----------
@@ -119,7 +139,9 @@ namespace GameBarClock
                 ResetIcon.Foreground = brush;
 
                 TimerRow.Orientation = s.ButtonsBeside ? Orientation.Horizontal : Orientation.Vertical;
-                tickTimer.Interval = TimeSpan.FromMilliseconds(s.ShowTenths ? 50 : 250);
+                // Hidden stopwatch: the widget shrinks to the clock alone (the resize below measures it).
+                TimerRow.Visibility = s.StopwatchEnabled ? Visibility.Visible : Visibility.Collapsed;
+                tickTimer.Interval = TimeSpan.FromMilliseconds(s.StopwatchEnabled && s.ShowTenths ? 50 : 250);
 
                 ApplyBackground();
                 UpdateButtonsVisibility();
@@ -243,7 +265,10 @@ namespace GameBarClock
 
         private void SetupHotkeys()
         {
-            string signature = settings.HotkeysEnabled
+            // The hotkeys only drive the stopwatch, so they are released while it's hidden and
+            // the key combinations go back to the game.
+            bool wanted = settings.HotkeysEnabled && settings.StopwatchEnabled;
+            string signature = wanted
                 ? settings.HotkeyModifiers + "|" + settings.StartPauseKey + "|" + settings.ResetKey
                 : "off";
             if (signature == hotkeySignature)
@@ -253,9 +278,9 @@ namespace GameBarClock
             hotkeySignature = signature;
             StopHotkeys();
 
-            if (widget == null || !settings.HotkeysEnabled)
+            if (widget == null || !wanted)
             {
-                Log.Info("Hotkeys disabled");
+                Log.Info(settings.StopwatchEnabled ? "Hotkeys disabled" : "Hotkeys off because the stopwatch is hidden");
                 return;
             }
 

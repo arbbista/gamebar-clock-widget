@@ -16,6 +16,7 @@ namespace GameBarClock
         public int BackgroundOpacity = 35;
         public bool Use24h = true;
         public bool ShowSeconds = false;
+        public bool StopwatchEnabled = true;
         public bool ShowTenths = false;
         public bool ButtonsBeside = true;
         public bool HideButtonsWhilePlaying = true;
@@ -41,7 +42,7 @@ namespace GameBarClock
             return "font=" + (string.IsNullOrWhiteSpace(CustomFont) ? FontName : "custom:" + CustomFont)
                 + " weight=" + Weight + " clock=" + ClockSize + " timer=" + TimerSize
                 + " color=" + Color + " bg=" + BackgroundOpacity + "% 24h=" + Use24h
-                + " secs=" + ShowSeconds + " tenths=" + ShowTenths + " beside=" + ButtonsBeside
+                + " secs=" + ShowSeconds + " stopwatch=" + StopwatchEnabled + " tenths=" + ShowTenths + " beside=" + ButtonsBeside
                 + " hideBtns=" + HideButtonsWhilePlaying + " hotkeys=" + HotkeysEnabled
                 + " " + HotkeyModifiers + "+" + StartPauseKey + "/" + ResetKey
                 + " dot=" + DotEnabled + " size=" + DotSize + " outline=" + DotOutline
@@ -113,6 +114,7 @@ namespace GameBarClock
                 s.BackgroundOpacity = Get(v, "BackgroundOpacity", s.BackgroundOpacity);
                 s.Use24h = Get(v, "Use24h", s.Use24h);
                 s.ShowSeconds = Get(v, "ShowSeconds", s.ShowSeconds);
+                s.StopwatchEnabled = Get(v, "StopwatchEnabled", s.StopwatchEnabled);
                 s.ShowTenths = Get(v, "ShowTenths", s.ShowTenths);
                 s.ButtonsBeside = Get(v, "ButtonsBeside", s.ButtonsBeside);
                 s.HideButtonsWhilePlaying = Get(v, "HideButtonsWhilePlaying", s.HideButtonsWhilePlaying);
@@ -146,6 +148,7 @@ namespace GameBarClock
             v[Prefix + "BackgroundOpacity"] = s.BackgroundOpacity;
             v[Prefix + "Use24h"] = s.Use24h;
             v[Prefix + "ShowSeconds"] = s.ShowSeconds;
+            v[Prefix + "StopwatchEnabled"] = s.StopwatchEnabled;
             v[Prefix + "ShowTenths"] = s.ShowTenths;
             v[Prefix + "ButtonsBeside"] = s.ButtonsBeside;
             v[Prefix + "HideButtonsWhilePlaying"] = s.HideButtonsWhilePlaying;

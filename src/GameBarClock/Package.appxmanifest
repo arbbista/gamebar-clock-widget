@@ -4,13 +4,17 @@
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
-  IgnorableNamespaces="uap uap3">
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+  IgnorableNamespaces="uap uap3 mp">
 
   <!-- CI rewrites Version to 1.0.<run number>.0 so each build installs over the last one. -->
   <Identity
     Name="GameBarClock"
     Publisher="CN=GameBarClock"
     Version="1.0.0.0" />
+
+  <!-- Required by the UWP packaging tools (APPX1673), unused on desktop. -->
+  <mp:PhoneIdentity PhoneProductId="3383c3a8-e4db-4bbc-8f5d-6f074cf2d627" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
     <DisplayName>Game Bar Clock</DisplayName>

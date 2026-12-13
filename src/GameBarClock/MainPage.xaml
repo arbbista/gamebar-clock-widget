@@ -16,6 +16,7 @@
         <TextBlock TextWrapping="Wrap" Text="3. Pin the widget so it stays on screen while you play." />
         <TextBlock TextWrapping="Wrap" Text="4. Use the gear on the widget to change font, sizes, colors and hotkeys." />
         <TextBlock TextWrapping="Wrap" Text="Default hotkeys: Ctrl+Alt+S starts or pauses the stopwatch, Ctrl+Alt+R resets it." />
+        <TextBlock TextWrapping="Wrap" Text="For a dot in the middle of the screen, add the Center dot widget the same way and pin it. Its gear opens the dot settings." />
         <Button
             Margin="0,8,0,0"
             Click="OpenLogs_Click"

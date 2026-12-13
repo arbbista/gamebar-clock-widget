@@ -78,12 +78,40 @@
           </uap3:AppExtension>
         </uap3:Extension>
 
-        <!-- Its settings window, opened from the gear on the widget -->
+        <!-- Center dot: a small transparent widget that centers itself on the screen -->
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension Name="microsoft.gameBarUIExtension"
+                             Id="DotWidget"
+                             DisplayName="Center dot"
+                             Description="A dot in the middle of the screen"
+                             PublicFolder="DotWidget">
+            <uap3:Properties>
+              <GameBarWidget Type="Standard">
+                <HomeMenuVisible>true</HomeMenuVisible>
+                <PinningSupported>true</PinningSupported>
+                <SettingsSupported AppExtensionId="ClockWidgetSettings" />
+                <FavoriteAfterInstall>true</FavoriteAfterInstall>
+                <Window>
+                  <AllowForegroundTransparency>true</AllowForegroundTransparency>
+                  <Size>
+                    <Height>120</Height>
+                    <Width>120</Width>
+                  </Size>
+                  <ResizeSupported>
+                    <Horizontal>false</Horizontal>
+                    <Vertical>false</Vertical>
+                  </ResizeSupported>
+                </Window>
+              </GameBarWidget>
+            </uap3:Properties>
+          </uap3:AppExtension>
+        </uap3:Extension>
+        <!-- Shared settings window, opened from the gear on either widget -->
         <uap3:Extension Category="windows.appExtension">
           <uap3:AppExtension Name="microsoft.gameBarUIExtension"
                              Id="ClockWidgetSettings"
-                             DisplayName="Clock and stopwatch settings"
-                             Description="Font, sizes, colors and hotkeys for the clock"
+                             DisplayName="Game Bar Clock settings"
+                             Description="Clock, stopwatch, hotkeys and center dot settings"
                              PublicFolder="Widget">
             <uap3:Properties>
               <GameBarWidget Type="Settings">

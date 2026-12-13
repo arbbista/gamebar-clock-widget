@@ -356,6 +356,7 @@ namespace GameBarClock
             Log.Info("Settings gear clicked");
             try
             {
+                SettingsNavigation.Request(SettingsNavigation.Clock);
                 await widget.ActivateSettingsAsync();
             }
             catch (Exception ex)

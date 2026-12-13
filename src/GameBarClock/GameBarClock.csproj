@@ -61,6 +61,10 @@
     <Compile Include="SettingsPage.xaml.cs">
       <DependentUpon>SettingsPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="DotWidgetPage.xaml.cs">
+      <DependentUpon>DotWidgetPage.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Core\Commands.cs" />
     <Compile Include="Core\ClockSettings.cs" />
     <Compile Include="Core\Helpers.cs" />
     <Compile Include="Core\Log.cs" />
@@ -76,6 +80,7 @@
     <Content Include="Properties\Default.rd.xml" />
     <Content Include="Assets\*.png" />
     <Content Include="Widget\Icons\*.png" />
+    <Content Include="DotWidget\Icons\*.png" />
     <!-- Bundled fonts are downloaded by tools/get-fonts.ps1 before the build. -->
     <Content Include="Assets\Fonts\*.ttf" />
     <Content Include="Assets\Fonts\*.txt" />
@@ -94,6 +99,10 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="SettingsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="DotWidgetPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

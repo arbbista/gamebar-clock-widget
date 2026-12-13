@@ -36,16 +36,18 @@ if (-not $SkipCertificate) {
     }
 }
 
+# -ForceApplicationShutdown closes running widgets so an update can replace them; Game Bar
+# reopens pinned widgets the next time it shows them. The stopwatch time is saved, not lost.
 try {
-    Add-AppxPackage -Path $package.FullName -ForceUpdateFromAnyVersion
+    Add-AppxPackage -Path $package.FullName -ForceUpdateFromAnyVersion -ForceApplicationShutdown
 } catch {
     # Usually means a framework package (.NET Native / VCLibs) is missing; install the bundled ones too.
     Write-Host "Retrying with bundled dependencies: $($_.Exception.Message)"
     $deps = @(Get-ChildItem $here -Recurse -Include *.appx, *.msix |
         Where-Object { $_.FullName -match '\\Dependencies\\x64\\' } |
         ForEach-Object { $_.FullName })
-    Add-AppxPackage -Path $package.FullName -DependencyPath $deps -ForceUpdateFromAnyVersion
+    Add-AppxPackage -Path $package.FullName -DependencyPath $deps -ForceUpdateFromAnyVersion -ForceApplicationShutdown
 }
 
 Write-Host ""
-Write-Host "Installed. Press Win+G, open the Widgets menu, choose 'Clock and stopwatch' and pin it."
+Write-Host "Installed. Press Win+G, open the Widgets menu, choose 'Clock and stopwatch' or 'Center dot' and pin it."

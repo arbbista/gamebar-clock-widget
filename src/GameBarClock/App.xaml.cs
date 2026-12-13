@@ -13,11 +13,15 @@ namespace GameBarClock
     {
         private const string ClockWidgetId = "ClockWidget";
         private const string SettingsWidgetId = "ClockWidgetSettings";
+        private const string DotWidgetId = "DotWidget";
 
         // Game Bar requires us to hold on to each XboxGameBarWidget for the life of its window.
         private XboxGameBarWidget clockWidget;
         private XboxGameBarWidget settingsWidget;
+        private XboxGameBarWidget dotWidget;
         private ClockWidgetPage clockPage;
+        private SettingsPage settingsPage;
+        private DotWidgetPage dotPage;
 
         public App()
         {
@@ -68,7 +72,15 @@ namespace GameBarClock
                 {
                     settingsWidget = new XboxGameBarWidget(widgetArgs, Window.Current.CoreWindow, rootFrame);
                     rootFrame.Navigate(typeof(SettingsPage), settingsWidget);
+                    settingsPage = rootFrame.Content as SettingsPage;
                     Window.Current.Closed += SettingsWindow_Closed;
+                }
+                else if (widgetArgs.AppExtensionId == DotWidgetId)
+                {
+                    dotWidget = new XboxGameBarWidget(widgetArgs, Window.Current.CoreWindow, rootFrame);
+                    rootFrame.Navigate(typeof(DotWidgetPage), dotWidget);
+                    dotPage = rootFrame.Content as DotWidgetPage;
+                    Window.Current.Closed += DotWindow_Closed;
                 }
                 else
                 {
@@ -119,8 +131,24 @@ namespace GameBarClock
         private void SettingsWindow_Closed(object sender, CoreWindowEventArgs e)
         {
             Log.Info("Settings window closed");
+            if (settingsPage != null)
+            {
+                settingsPage.Shutdown();
+            }
+            settingsPage = null;
             settingsWidget = null;
             Window.Current.Closed -= SettingsWindow_Closed;
+        }
+
+        private void DotWindow_Closed(object sender, CoreWindowEventArgs e)
+        {
+            if (dotPage != null)
+            {
+                dotPage.Shutdown();
+            }
+            dotPage = null;
+            dotWidget = null;
+            Window.Current.Closed -= DotWindow_Closed;
         }
 
         private void OnNavigationFailed(object sender, NavigationFailedEventArgs e)
@@ -147,6 +175,14 @@ namespace GameBarClock
                 {
                     clockPage.Shutdown();
                 }
+                if (dotPage != null)
+                {
+                    dotPage.Shutdown();
+                }
+                if (settingsPage != null)
+                {
+                    settingsPage.Shutdown();
+                }
             }
             catch (Exception ex)
             {
@@ -154,6 +190,9 @@ namespace GameBarClock
             }
             clockPage = null;
             clockWidget = null;
+            dotPage = null;
+            dotWidget = null;
+            settingsPage = null;
             settingsWidget = null;
             deferral.Complete();
         }

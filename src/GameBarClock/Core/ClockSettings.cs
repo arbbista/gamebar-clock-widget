@@ -24,6 +24,13 @@ namespace GameBarClock
         public string StartPauseKey = "S";
         public string ResetKey = "R";
 
+        // Center dot (shown by the separate "Center dot" widget)
+        public bool DotEnabled = true;
+        public double DotSize = 4;
+        public bool DotOutline = true;
+        public int DotOffsetX = 0;
+        public int DotOffsetY = 0;
+
         public ClockSettings Clone()
         {
             return (ClockSettings)MemberwiseClone();
@@ -36,7 +43,9 @@ namespace GameBarClock
                 + " color=" + Color + " bg=" + BackgroundOpacity + "% 24h=" + Use24h
                 + " secs=" + ShowSeconds + " tenths=" + ShowTenths + " beside=" + ButtonsBeside
                 + " hideBtns=" + HideButtonsWhilePlaying + " hotkeys=" + HotkeysEnabled
-                + " " + HotkeyModifiers + "+" + StartPauseKey + "/" + ResetKey;
+                + " " + HotkeyModifiers + "+" + StartPauseKey + "/" + ResetKey
+                + " dot=" + DotEnabled + " size=" + DotSize + " outline=" + DotOutline
+                + " offset=" + DotOffsetX + "," + DotOffsetY;
         }
     }
 
@@ -111,6 +120,11 @@ namespace GameBarClock
                 s.HotkeyModifiers = Get(v, "HotkeyModifiers", s.HotkeyModifiers);
                 s.StartPauseKey = Get(v, "StartPauseKey", s.StartPauseKey);
                 s.ResetKey = Get(v, "ResetKey", s.ResetKey);
+                s.DotEnabled = Get(v, "DotEnabled", s.DotEnabled);
+                s.DotSize = Get(v, "DotSize", s.DotSize);
+                s.DotOutline = Get(v, "DotOutline", s.DotOutline);
+                s.DotOffsetX = Get(v, "DotOffsetX", s.DotOffsetX);
+                s.DotOffsetY = Get(v, "DotOffsetY", s.DotOffsetY);
                 Log.Info("Settings loaded: " + s.Describe());
             }
             catch (Exception ex)
@@ -139,6 +153,11 @@ namespace GameBarClock
             v[Prefix + "HotkeyModifiers"] = s.HotkeyModifiers;
             v[Prefix + "StartPauseKey"] = s.StartPauseKey;
             v[Prefix + "ResetKey"] = s.ResetKey;
+            v[Prefix + "DotEnabled"] = s.DotEnabled;
+            v[Prefix + "DotSize"] = s.DotSize;
+            v[Prefix + "DotOutline"] = s.DotOutline;
+            v[Prefix + "DotOffsetX"] = s.DotOffsetX;
+            v[Prefix + "DotOffsetY"] = s.DotOffsetY;
         }
 
         private static T Get<T>(IPropertySet values, string key, T fallback)

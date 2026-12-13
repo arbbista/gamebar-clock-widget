@@ -3,6 +3,7 @@ using Microsoft.Gaming.XboxGameBar;
 using Windows.Storage;
 using Windows.System;
 using Windows.UI;
+using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
@@ -21,6 +22,7 @@ namespace GameBarClock
         // True until Load() runs: XAML raises ValueChanged/SelectionChanged while it builds the
         // controls, and those early events must not overwrite saved settings.
         private bool loading = true;
+        private bool shutDown;
 
         public SettingsPage()
         {
@@ -32,6 +34,7 @@ namespace GameBarClock
             StartKeyCombo.ItemsSource = HotkeyUtil.KeyNames;
             ResetKeyCombo.ItemsSource = HotkeyUtil.KeyNames;
             BuildSwatches();
+            Loaded += SettingsPage_Loaded;
         }
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -42,7 +45,57 @@ namespace GameBarClock
                 RequestedTheme = widget.RequestedTheme;
             }
             Load(SettingsStore.Current);
+            SettingsNavigation.SectionRequested += SettingsNavigation_SectionRequested;
             Log.Info("Settings window opened");
+        }
+
+        /// <summary>Called by App when the settings window closes or the app suspends.</summary>
+        public void Shutdown()
+        {
+            if (shutDown)
+            {
+                return;
+            }
+            shutDown = true;
+            SettingsNavigation.SectionRequested -= SettingsNavigation_SectionRequested;
+        }
+
+        private void SettingsPage_Loaded(object sender, RoutedEventArgs e)
+        {
+            Loaded -= SettingsPage_Loaded;
+            // Low priority so the layout is done and the scroll target has a position.
+            var ignored = Dispatcher.RunAsync(CoreDispatcherPriority.Low, ScrollToPendingSection);
+        }
+
+        private void SettingsNavigation_SectionRequested(object sender, EventArgs e)
+        {
+            RunOnUi(ScrollToPendingSection);
+        }
+
+        /// <summary>Scrolls to the section of the widget whose gear opened this window.</summary>
+        private void ScrollToPendingSection()
+        {
+            string section = SettingsNavigation.TakePending();
+            if (section == null)
+            {
+                return;
+            }
+            try
+            {
+                if (section == SettingsNavigation.Dot)
+                {
+                    DotHeader.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
+                }
+                else
+                {
+                    RootScroll.ChangeView(null, 0, null, true);
+                }
+                Log.Info("Settings scrolled to section: " + section);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Scrolling settings to section " + section + " failed", ex);
+            }
         }
 
         private void BuildSwatches()
@@ -92,6 +145,11 @@ namespace GameBarClock
                 ModifiersCombo.SelectedItem = Array.IndexOf(HotkeyUtil.ModifierSets, s.HotkeyModifiers) >= 0 ? s.HotkeyModifiers : HotkeyUtil.ModifierSets[0];
                 StartKeyCombo.SelectedItem = Array.IndexOf(HotkeyUtil.KeyNames, s.StartPauseKey) >= 0 ? s.StartPauseKey : "S";
                 ResetKeyCombo.SelectedItem = Array.IndexOf(HotkeyUtil.KeyNames, s.ResetKey) >= 0 ? s.ResetKey : "R";
+                DotToggle.IsOn = s.DotEnabled;
+                DotSizeSlider.Value = s.DotSize;
+                DotOutlineToggle.IsOn = s.DotOutline;
+                DotOffsetXSlider.Value = s.DotOffsetX;
+                DotOffsetYSlider.Value = s.DotOffsetY;
             }
             finally
             {
@@ -128,6 +186,11 @@ namespace GameBarClock
             s.HotkeyModifiers = ModifiersCombo.SelectedItem as string ?? s.HotkeyModifiers;
             s.StartPauseKey = StartKeyCombo.SelectedItem as string ?? s.StartPauseKey;
             s.ResetKey = ResetKeyCombo.SelectedItem as string ?? s.ResetKey;
+            s.DotEnabled = DotToggle.IsOn;
+            s.DotSize = Math.Round(DotSizeSlider.Value);
+            s.DotOutline = DotOutlineToggle.IsOn;
+            s.DotOffsetX = (int)Math.Round(DotOffsetXSlider.Value);
+            s.DotOffsetY = (int)Math.Round(DotOffsetYSlider.Value);
             return s;
         }
 
@@ -154,6 +217,13 @@ namespace GameBarClock
             ClockSizeSlider.Header = "Clock size: " + s.ClockSize + " px";
             TimerSizeSlider.Header = "Stopwatch size: " + s.TimerSize + " px";
             BackgroundSlider.Header = "Background opacity: " + s.BackgroundOpacity + "%";
+            DotSizeSlider.Header = "Dot size: " + s.DotSize + " px";
+            DotOffsetXSlider.Header = "Nudge left or right: " + NudgeText(s.DotOffsetX, "right", "left");
+            DotOffsetYSlider.Header = "Nudge up or down: " + NudgeText(s.DotOffsetY, "down", "up");
+            DotSizeSlider.IsEnabled = s.DotEnabled;
+            DotOutlineToggle.IsEnabled = s.DotEnabled;
+            DotOffsetXSlider.IsEnabled = s.DotEnabled;
+            DotOffsetYSlider.IsEnabled = s.DotEnabled;
 
             bool on = s.HotkeysEnabled;
             ModifiersCombo.IsEnabled = on;
@@ -172,6 +242,15 @@ namespace GameBarClock
                 HotkeyHint.Text = "Start or pause: " + s.HotkeyModifiers + "+" + s.StartPauseKey
                     + "\nReset: " + s.HotkeyModifiers + "+" + s.ResetKey;
             }
+        }
+
+        private static string NudgeText(int value, string positive, string negative)
+        {
+            if (value == 0)
+            {
+                return "centered";
+            }
+            return Math.Abs(value) + " px " + (value > 0 ? positive : negative);
         }
 
         private void Combo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -200,6 +279,49 @@ namespace GameBarClock
             if (hex != null)
             {
                 ColorBox.Text = hex; // TextChanged saves it
+            }
+        }
+
+        private void CenterDot_Click(object sender, RoutedEventArgs e)
+        {
+            DotStatus.Visibility = Visibility.Visible;
+            if (!DotCommands.IsDotOpen)
+            {
+                Log.Info("Center dot: center requested but the widget is not open");
+                DotStatus.Text = "The Center dot widget isn't open. Press Win+G, open the Widgets menu and choose Center dot.";
+                return;
+            }
+            DotCommands.RequestCenter();
+            DotStatus.Text = "Asked Game Bar to center the dot widget.";
+        }
+
+        private void ResetNudge_Click(object sender, RoutedEventArgs e)
+        {
+            Log.Info("Center dot: nudge reset");
+            DotOffsetXSlider.Value = 0; // ValueChanged saves it
+            DotOffsetYSlider.Value = 0;
+        }
+
+        private async void RunOnUi(DispatchedHandler action)
+        {
+            if (shutDown)
+            {
+                return;
+            }
+            try
+            {
+                if (Dispatcher.HasThreadAccess)
+                {
+                    action();
+                }
+                else
+                {
+                    await Dispatcher.RunAsync(CoreDispatcherPriority.Normal, action);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Settings UI update failed", ex);
             }
         }
 

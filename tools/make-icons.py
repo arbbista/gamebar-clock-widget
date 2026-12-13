@@ -1,4 +1,5 @@
-"""Generates the app tile images and the Game Bar widget icons (a clock face with a stopwatch crown).
+"""Generates the app tile images and the Game Bar widget icons
+(clock widget: a clock face with a stopwatch crown; Center dot widget: a dot inside a ring).
 
 Run from the repo root:  python tools/make-icons.py
 """
@@ -33,6 +34,25 @@ def clock_glyph(size, color):
     return img.resize((size, size), Image.LANCZOS)
 
 
+def dot_glyph(size, color):
+    """Transparent square image with a center-dot glyph: a thin ring with small ticks and a dot."""
+    big = size * SS
+    img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    stroke = max(SS, int(big * 0.07))
+    c = big / 2
+    r = big * 0.38
+    d.ellipse([c - r, c - r, c + r, c + r], outline=color, width=stroke)
+    tick = big * 0.12
+    for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+        x0, y0 = c + dx * (r - tick / 2), c + dy * (r - tick / 2)
+        x1, y1 = c + dx * (r + tick / 2), c + dy * (r + tick / 2)
+        d.line([x0, y0, x1, y1], fill=color, width=stroke)
+    dot = big * 0.11
+    d.ellipse([c - dot, c - dot, c + dot, c + dot], fill=color)
+    return img.resize((size, size), Image.LANCZOS)
+
+
 def tile(w, h, glyph_ratio=0.6, bg=(32, 36, 48, 255)):
     img = Image.new("RGBA", (w, h), bg)
     g = int(min(w, h) * glyph_ratio)
@@ -44,8 +64,10 @@ def tile(w, h, glyph_ratio=0.6, bg=(32, 36, 48, 255)):
 def main():
     assets = os.path.join(ROOT, "Assets")
     icons = os.path.join(ROOT, "Widget", "Icons")
+    dot_icons = os.path.join(ROOT, "DotWidget", "Icons")
     os.makedirs(assets, exist_ok=True)
     os.makedirs(icons, exist_ok=True)
+    os.makedirs(dot_icons, exist_ok=True)
 
     tile(150, 150).save(os.path.join(assets, "Square150x150Logo.png"))
     tile(44, 44, 0.8).save(os.path.join(assets, "Square44x44Logo.png"))
@@ -57,6 +79,8 @@ def main():
     for size in (16, 20, 24, 32, 44, 256):
         clock_glyph(size, (255, 255, 255, 255)).save(os.path.join(icons, "icon.targetsize-%d.png" % size))
         clock_glyph(size, (32, 32, 32, 255)).save(os.path.join(icons, "icon.light.targetsize-%d.png" % size))
+        dot_glyph(size, (255, 255, 255, 255)).save(os.path.join(dot_icons, "icon.targetsize-%d.png" % size))
+        dot_glyph(size, (32, 32, 32, 255)).save(os.path.join(dot_icons, "icon.light.targetsize-%d.png" % size))
     print("icons written to", ROOT)
 
 

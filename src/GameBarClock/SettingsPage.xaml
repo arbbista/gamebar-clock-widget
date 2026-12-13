@@ -4,7 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 
-    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <ScrollViewer
+        x:Name="RootScroll"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="16,12,16,20" Spacing="12">
 
             <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Text" />
@@ -114,6 +117,54 @@
                 Header="Reset key"
                 SelectionChanged="Combo_SelectionChanged" />
             <TextBlock x:Name="HotkeyHint" TextWrapping="Wrap" />
+
+            <TextBlock
+                x:Name="DotHeader"
+                Margin="0,8,0,0"
+                Style="{StaticResource SubtitleTextBlockStyle}"
+                Text="Center dot" />
+            <TextBlock
+                Opacity="0.8"
+                TextWrapping="Wrap"
+                Text="Add the Center dot widget from the Game Bar Widgets menu and pin it. It centers itself on the screen each time it opens." />
+            <ToggleSwitch
+                x:Name="DotToggle"
+                Header="Show center dot"
+                Toggled="Toggle_Toggled" />
+            <Slider
+                x:Name="DotSizeSlider"
+                Header="Dot size"
+                Maximum="32"
+                Minimum="2"
+                StepFrequency="1"
+                ValueChanged="Slider_ValueChanged" />
+            <ToggleSwitch
+                x:Name="DotOutlineToggle"
+                Header="Dark outline (easier to see on bright scenes)"
+                Toggled="Toggle_Toggled" />
+            <Slider
+                x:Name="DotOffsetXSlider"
+                Header="Nudge left or right"
+                Maximum="40"
+                Minimum="-40"
+                StepFrequency="1"
+                ValueChanged="Slider_ValueChanged" />
+            <Slider
+                x:Name="DotOffsetYSlider"
+                Header="Nudge up or down"
+                Maximum="40"
+                Minimum="-40"
+                StepFrequency="1"
+                ValueChanged="Slider_ValueChanged" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Click="CenterDot_Click" Content="Center on screen" />
+                <Button Click="ResetNudge_Click" Content="Reset nudge" />
+            </StackPanel>
+            <TextBlock
+                x:Name="DotStatus"
+                Opacity="0.8"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
 
             <StackPanel
                 Margin="0,12,0,0"

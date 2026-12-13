@@ -1,0 +1,70 @@
+name: Build widget
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    # windows-2022 ships Visual Studio 2022 with the UWP workload and Windows SDK 22621.
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Download bundled fonts
+        shell: pwsh
+        run: ./tools/get-fonts.ps1
+
+      - name: Stamp package version
+        shell: pwsh
+        run: |
+          $manifest = 'src/GameBarClock/Package.appxmanifest'
+          $version = "1.0.${{ github.run_number }}.0"
+          $xml = (Get-Content $manifest -Raw) -creplace 'Version="1\.0\.0\.0"', "Version=`"$version`""
+          Set-Content -Path $manifest -Value $xml -Encoding utf8
+          Select-String -Path $manifest -Pattern 'Version="' | ForEach-Object { Write-Host $_.Line.Trim() }
+
+      - name: Write signing certificate
+        shell: pwsh
+        env:
+          PFX_BASE64: ${{ secrets.SIGNING_PFX_BASE64 }}
+        run: |
+          if (-not $env:PFX_BASE64) { throw 'The SIGNING_PFX_BASE64 secret is missing.' }
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\signing.pfx", [Convert]::FromBase64String($env:PFX_BASE64))
+
+      - name: Build and package (x64, signed)
+        shell: pwsh
+        env:
+          PFX_PASSWORD: ${{ secrets.SIGNING_PFX_PASSWORD }}
+        run: |
+          msbuild src/GameBarClock/GameBarClock.csproj -restore -m `
+            -p:Configuration=Release -p:Platform=x64 `
+            -p:AppxBundle=Never -p:UapAppxPackageBuildMode=SideloadOnly `
+            -p:AppxPackageDir="$env:RUNNER_TEMP\packages\" `
+            -p:AppxPackageSigningEnabled=true `
+            -p:PackageCertificateKeyFile="$env:RUNNER_TEMP\signing.pfx" `
+            -p:PackageCertificatePassword="$env:PFX_PASSWORD" `
+            -v:minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect output
+        shell: pwsh
+        run: |
+          $dist = "$env:RUNNER_TEMP\dist"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Get-ChildItem "$env:RUNNER_TEMP\packages" -Recurse -File | ForEach-Object { Write-Host ("{0,12:N0}  {1}" -f $_.Length, $_.FullName) }
+          $pkgDir = Get-ChildItem "$env:RUNNER_TEMP\packages" -Directory | Select-Object -First 1
+          if (-not $pkgDir) { throw 'No package folder was produced.' }
+          Copy-Item "$($pkgDir.FullName)\*" $dist -Recurse
+          Copy-Item tools/install.ps1 $dist
+          Remove-Item "$env:RUNNER_TEMP\signing.pfx" -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GameBarClock-1.0.${{ github.run_number }}
+          path: ${{ runner.temp }}/dist
+          if-no-files-found: error

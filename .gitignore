@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+AppPackages/
+BundleArtifacts/
+*.pfx
+*.pem
+*.key
+# Downloaded at build time by tools/get-fonts.ps1
+src/GameBarClock/Assets/Fonts/

@@ -1,0 +1,127 @@
+<Page
+    x:Class="GameBarClock.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="16,12,16,20" Spacing="12">
+
+            <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Text" />
+            <ComboBox
+                x:Name="FontCombo"
+                HorizontalAlignment="Stretch"
+                Header="Font"
+                SelectionChanged="Combo_SelectionChanged" />
+            <TextBox
+                x:Name="CustomFontBox"
+                Header="Or any font installed on your PC"
+                PlaceholderText="Cascadia Code"
+                TextChanged="Text_TextChanged" />
+            <ComboBox
+                x:Name="WeightCombo"
+                HorizontalAlignment="Stretch"
+                Header="Weight"
+                SelectionChanged="Combo_SelectionChanged" />
+            <Slider
+                x:Name="ClockSizeSlider"
+                Header="Clock size"
+                Maximum="160"
+                Minimum="16"
+                StepFrequency="1"
+                ValueChanged="Slider_ValueChanged" />
+            <Slider
+                x:Name="TimerSizeSlider"
+                Header="Stopwatch size"
+                Maximum="120"
+                Minimum="12"
+                StepFrequency="1"
+                ValueChanged="Slider_ValueChanged" />
+
+            <TextBlock Text="Text color" />
+            <StackPanel x:Name="SwatchPanel" Orientation="Horizontal" Spacing="8" />
+            <TextBox
+                x:Name="ColorBox"
+                MaxLength="7"
+                PlaceholderText="#FFFFFF"
+                TextChanged="Text_TextChanged" />
+            <TextBlock
+                x:Name="ColorError"
+                Foreground="{ThemeResource SystemControlErrorTextForegroundBrush}"
+                Text="Use a hex color like #FFC857."
+                Visibility="Collapsed" />
+
+            <Slider
+                x:Name="BackgroundSlider"
+                Header="Background opacity"
+                Maximum="100"
+                Minimum="0"
+                StepFrequency="5"
+                ValueChanged="Slider_ValueChanged" />
+
+            <TextBlock
+                Margin="0,8,0,0"
+                Style="{StaticResource SubtitleTextBlockStyle}"
+                Text="Clock" />
+            <ToggleSwitch
+                x:Name="Use24hToggle"
+                Header="24-hour clock"
+                Toggled="Toggle_Toggled" />
+            <ToggleSwitch
+                x:Name="SecondsToggle"
+                Header="Show seconds"
+                Toggled="Toggle_Toggled" />
+
+            <TextBlock
+                Margin="0,8,0,0"
+                Style="{StaticResource SubtitleTextBlockStyle}"
+                Text="Stopwatch" />
+            <ToggleSwitch
+                x:Name="TenthsToggle"
+                Header="Show tenths of a second"
+                Toggled="Toggle_Toggled" />
+            <ComboBox
+                x:Name="ButtonsCombo"
+                HorizontalAlignment="Stretch"
+                Header="Buttons"
+                SelectionChanged="Combo_SelectionChanged" />
+            <ToggleSwitch
+                x:Name="HideButtonsToggle"
+                Header="Hide buttons while playing"
+                Toggled="Toggle_Toggled" />
+
+            <TextBlock
+                Margin="0,8,0,0"
+                Style="{StaticResource SubtitleTextBlockStyle}"
+                Text="Hotkeys" />
+            <ToggleSwitch
+                x:Name="HotkeysToggle"
+                Header="Use hotkeys"
+                Toggled="Toggle_Toggled" />
+            <ComboBox
+                x:Name="ModifiersCombo"
+                HorizontalAlignment="Stretch"
+                Header="Hold"
+                SelectionChanged="Combo_SelectionChanged" />
+            <ComboBox
+                x:Name="StartKeyCombo"
+                HorizontalAlignment="Stretch"
+                Header="Start or pause key"
+                SelectionChanged="Combo_SelectionChanged" />
+            <ComboBox
+                x:Name="ResetKeyCombo"
+                HorizontalAlignment="Stretch"
+                Header="Reset key"
+                SelectionChanged="Combo_SelectionChanged" />
+            <TextBlock x:Name="HotkeyHint" TextWrapping="Wrap" />
+
+            <StackPanel
+                Margin="0,12,0,0"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button Click="ResetDefaults_Click" Content="Reset to defaults" />
+                <Button Click="OpenLogs_Click" Content="Open log folder" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

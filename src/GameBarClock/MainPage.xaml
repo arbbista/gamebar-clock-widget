@@ -1,0 +1,24 @@
+<Page
+    x:Class="GameBarClock.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+    <StackPanel
+        MaxWidth="520"
+        Padding="32"
+        HorizontalAlignment="Left"
+        Spacing="12">
+        <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Game Bar Clock is installed" />
+        <TextBlock TextWrapping="Wrap" Text="This app lives inside Xbox Game Bar. To use it:" />
+        <TextBlock TextWrapping="Wrap" Text="1. Press Win+G to open Game Bar." />
+        <TextBlock TextWrapping="Wrap" Text="2. Open the Widgets menu and choose Clock and stopwatch." />
+        <TextBlock TextWrapping="Wrap" Text="3. Pin the widget so it stays on screen while you play." />
+        <TextBlock TextWrapping="Wrap" Text="4. Use the gear on the widget to change font, sizes, colors and hotkeys." />
+        <TextBlock TextWrapping="Wrap" Text="Default hotkeys: Ctrl+Alt+S starts or pauses the stopwatch, Ctrl+Alt+R resets it." />
+        <Button
+            Margin="0,8,0,0"
+            Click="OpenLogs_Click"
+            Content="Open log folder" />
+    </StackPanel>
+</Page>

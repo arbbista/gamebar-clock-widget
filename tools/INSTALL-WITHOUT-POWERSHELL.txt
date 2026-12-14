@@ -1,0 +1,92 @@
+GAME BAR CLOCK - INSTALL WITHOUT POWERSHELL
+==========================================
+
+Use these steps on a PC where PowerShell is blocked. Everything is done
+by double-clicking files in this folder.
+
+Step 1 needs admin rights once per PC. On a shared or public PC
+(school, work, net cafe), ask whoever runs the PC to do step 1.
+Don't try to get around their locks.
+
+
+1. TRUST THE CERTIFICATE (admin, first time only on this PC)
+------------------------------------------------------------
+Windows only installs apps it can verify. This app is signed with its
+own certificate, so Windows has to be told to trust it once.
+
+  a. Double-click  GameBarClock_1.0.N.0_x64.cer
+  b. Click  Install Certificate...
+  c. Store Location: choose  Local Machine,  click  Next,
+     and approve the admin prompt.
+  d. Choose  Place all certificates in the following store,
+     click  Browse...,  pick  Trusted People,  click  OK.
+  e. Click  Next,  then  Finish.
+     You should see "The import was successful."
+
+  Or the same in one command: open Command Prompt with
+  "Run as administrator", go to this folder (cd), then run:
+
+     certutil -addstore TrustedPeople GameBarClock_1.0.N.0_x64.cer
+
+  The .cer file is only the public half of the certificate.
+  It can't be used to sign anything.
+
+
+2. INSTALL THE APP (no admin needed)
+------------------------------------
+  Double-click  GameBarClock_1.0.N.0_x64.msix
+  App Installer opens. Click  Install  (or  Update).
+
+
+3. ONLY IF APP INSTALLER SAYS A FRAMEWORK/DEPENDENCY IS MISSING
+---------------------------------------------------------------
+  Open the folder  Dependencies\x64,  double-click each .appx file
+  there and install it, then do step 2 again.
+  Most Windows 11 PCs already have these.
+
+
+4. OPEN THE WIDGET
+------------------
+  - Press Win+G, open the Widgets menu, choose "Clock and stopwatch"
+    and pin it.
+  - For the center dot: click the gear on the clock, press
+    "Center dot" at the top, then pin the dot.
+
+
+UPDATING
+--------
+  Double-click the newer .msix. The certificate stays trusted, so
+  step 1 isn't needed again (same PC, same certificate).
+  If it says the app is in use, close Game Bar and try again.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+  "publisher certificate could not be verified" (0x800B0109)
+      Step 1 wasn't done, or the certificate went into the wrong
+      store. Redo step 1: Local Machine > Trusted People.
+
+  No admin prompt in step 1, or "Access is denied"
+      You don't have admin rights on this PC. Ask its owner.
+
+  Windows asks "How do you want to open this file?" for the .msix
+      App Installer is missing or blocked. Install "App Installer"
+      from the Microsoft Store, or ask the PC's owner.
+
+  "blocked by your organization" or a policy/sideloading error
+      The PC's admin has turned off app installs. Only they can
+      allow it.
+
+  Win+G does nothing, or there's no Widgets menu
+      Game Bar is turned off or removed on this PC. Ask the owner.
+
+  The widget is gone after a restart
+      Some public PCs reset themselves on every reboot. Install
+      again on each visit.
+
+
+REMOVING IT (for example, from someone else's PC)
+-------------------------------------------------
+  - Settings > Apps > Installed apps > Game Bar Clock > ... > Uninstall
+  - Certificate (admin): press Win+R, type  certlm.msc,  open
+    Trusted People > Certificates, right-click "GameBarClock" > Delete.

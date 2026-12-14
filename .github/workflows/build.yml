@@ -61,6 +61,12 @@ jobs:
           if (-not $pkgDir) { throw 'No package folder was produced.' }
           Copy-Item "$($pkgDir.FullName)\*" $dist -Recurse
           Copy-Item tools/install.ps1 $dist
+          # Plain-text steps for PCs without PowerShell, with this build's file names filled in
+          # (the copy in tools/ says 1.0.N; README.md has the same steps).
+          $version = "1.0.${{ github.run_number }}"
+          (Get-Content tools/INSTALL-WITHOUT-POWERSHELL.txt -Raw).Replace('1.0.N', $version) |
+            Set-Content "$dist\INSTALL-WITHOUT-POWERSHELL.txt" -Encoding utf8 -NoNewline
+          Write-Host "Added INSTALL-WITHOUT-POWERSHELL.txt for $version"
           Remove-Item "$env:RUNNER_TEMP\signing.pfx" -Force
 
       - uses: actions/upload-artifact@v4

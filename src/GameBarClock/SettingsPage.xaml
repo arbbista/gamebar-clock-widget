@@ -130,11 +130,11 @@
             <TextBlock
                 Opacity="0.8"
                 TextWrapping="Wrap"
-                Text="Add the Center dot widget from the Game Bar Widgets menu and pin it. It centers itself on the screen each time it opens." />
+                Text="Turn this on to open a dot in the middle of the screen, then click the pin on the dot so it stays during games. It centers itself each time it opens." />
             <ToggleSwitch
                 x:Name="DotToggle"
                 Header="Show center dot"
-                Toggled="Toggle_Toggled" />
+                Toggled="DotToggle_Toggled" />
             <Slider
                 x:Name="DotSizeSlider"
                 Header="Dot size"

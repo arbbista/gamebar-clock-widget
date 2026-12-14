@@ -50,4 +50,4 @@ try {
 }
 
 Write-Host ""
-Write-Host "Installed. Press Win+G, open the Widgets menu, choose 'Clock and stopwatch' or 'Center dot' and pin it."
+Write-Host "Installed. Press Win+G, open the Widgets menu, choose 'Clock and stopwatch' and pin it. For the center dot, turn on 'Show center dot' in the clock's settings (gear) and pin the dot."

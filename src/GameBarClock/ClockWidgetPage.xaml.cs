@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 using Microsoft.Gaming.XboxGameBar;
 using Microsoft.Gaming.XboxGameBar.Input;
 using Windows.Foundation;
@@ -30,6 +31,10 @@ namespace GameBarClock
         private string lastClock;
         private string lastTimer;
         private bool? lastRunning;
+        // The Center dot is hidden from the Widgets menu, so the clock brings it back when it opens
+        // (for example after an update closed both). Done once, and only while Game Bar is on screen.
+        private bool dotRestorePending;
+        private bool closed;
 
         public ClockWidgetPage()
         {
@@ -58,11 +63,15 @@ namespace GameBarClock
 
             ApplySettings(SettingsStore.Current);
             tickTimer.Start();
+
+            dotRestorePending = true;
+            RestoreDotAfterDelay();
         }
 
         /// <summary>Called by App when this widget's window closes or the app suspends (possibly off the UI thread).</summary>
         public void Shutdown()
         {
+            closed = true;
             StopTimers();
             StopHotkeys();
             SettingsStore.Changed -= SettingsStore_Changed;
@@ -400,6 +409,48 @@ namespace GameBarClock
         {
             Log.Info("Game Bar display mode: " + sender.GameBarDisplayMode);
             RunOnUi(UpdateButtonsVisibility);
+            RunOnUi(() => { var ignored = TryRestoreDotAsync("Game Bar opened"); });
+        }
+
+        // ---------- Center dot ----------
+
+        /// <summary>
+        /// Gives a pinned Center dot time to come back by itself (Game Bar restores pinned widgets)
+        /// before the clock opens it.
+        /// </summary>
+        private async void RestoreDotAfterDelay()
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(3));
+                await TryRestoreDotAsync("clock opened");
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Center dot: restore check failed", ex);
+            }
+        }
+
+        private async Task TryRestoreDotAsync(string reason)
+        {
+            if (!dotRestorePending || closed || widget == null)
+            {
+                return;
+            }
+            if (!settings.DotEnabled || DotCommands.IsDotOpen)
+            {
+                dotRestorePending = false;
+                Log.Info("Center dot: no restore needed (" + reason + "), enabled=" + settings.DotEnabled + " open=" + DotCommands.IsDotOpen);
+                return;
+            }
+            // Opening a widget while only pinned widgets show could pop Game Bar up over the game.
+            if (widget.GameBarDisplayMode != XboxGameBarDisplayMode.Foreground)
+            {
+                Log.Info("Center dot: restore waits until Game Bar is open (" + reason + ")");
+                return;
+            }
+            dotRestorePending = false;
+            await DotLauncher.OpenAsync(widget, "restore, " + reason);
         }
 
         private void Widget_PinnedChanged(XboxGameBarWidget sender, object args)

@@ -23,6 +23,8 @@ namespace GameBarClock
         // controls, and those early events must not overwrite saved settings.
         private bool loading = true;
         private bool shutDown;
+        // This settings window's own widget; Game Bar needs one to open or close the Center dot.
+        private XboxGameBarWidget widget;
 
         public SettingsPage()
         {
@@ -39,7 +41,7 @@ namespace GameBarClock
 
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
-            var widget = e.Parameter as XboxGameBarWidget;
+            widget = e.Parameter as XboxGameBarWidget;
             if (widget != null)
             {
                 RequestedTheme = widget.RequestedTheme;
@@ -287,6 +289,46 @@ namespace GameBarClock
             SaveFromControls();
         }
 
+        private void DotToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            SaveFromControls();
+            if (!loading)
+            {
+                var ignored = SyncDotWindowAsync(DotToggle.IsOn, "Show center dot switched " + (DotToggle.IsOn ? "on" : "off"));
+            }
+        }
+
+        /// <summary>Opens or closes the Center dot widget so it matches the Show center dot switch.</summary>
+        private async System.Threading.Tasks.Task SyncDotWindowAsync(bool show, string reason)
+        {
+            DotStatus.Visibility = Visibility.Visible;
+            if (show)
+            {
+                if (DotCommands.IsDotOpen)
+                {
+                    Log.Info("Center dot: already open (" + reason + ")");
+                    DotStatus.Text = "The dot is showing.";
+                    return;
+                }
+                DotStatus.Text = "Opening the dot...";
+                bool ok = await DotLauncher.OpenAsync(widget, reason);
+                DotStatus.Text = ok
+                    ? "The dot is open. Click the pin on it so it stays on screen during games."
+                    : "Game Bar didn't open the dot. Try the switch again; the log has details.";
+            }
+            else
+            {
+                if (!DotCommands.IsDotOpen)
+                {
+                    Log.Info("Center dot: already closed (" + reason + ")");
+                    DotStatus.Text = "The dot is off.";
+                    return;
+                }
+                bool ok = await DotLauncher.CloseAsync(widget, reason);
+                DotStatus.Text = ok ? "The dot is off." : "Game Bar didn't close the dot. It is hidden instead; the log has details.";
+            }
+        }
+
         private void Swatch_Click(object sender, RoutedEventArgs e)
         {
             var hex = (sender as FrameworkElement)?.Tag as string;
@@ -301,8 +343,14 @@ namespace GameBarClock
             DotStatus.Visibility = Visibility.Visible;
             if (!DotCommands.IsDotOpen)
             {
-                Log.Info("Center dot: center requested but the widget is not open");
-                DotStatus.Text = "The Center dot widget isn't open. Press Win+G, open the Widgets menu and choose Center dot.";
+                if (!DotToggle.IsOn)
+                {
+                    Log.Info("Center dot: center requested while the dot is switched off");
+                    DotStatus.Text = "Turn on Show center dot first.";
+                    return;
+                }
+                // Switched on but closed (for example with Game Bar's X): opening it also centers it.
+                var ignored = SyncDotWindowAsync(true, "Center on screen clicked while closed");
                 return;
             }
             DotCommands.RequestCenter();
@@ -345,6 +393,7 @@ namespace GameBarClock
             var defaults = new ClockSettings();
             Load(defaults);
             SettingsStore.Save(defaults);
+            var ignored = SyncDotWindowAsync(defaults.DotEnabled, "settings reset to defaults");
         }
 
         private async void OpenLogs_Click(object sender, RoutedEventArgs e)

@@ -78,7 +78,8 @@
           </uap3:AppExtension>
         </uap3:Extension>
 
-        <!-- Center dot: a small transparent widget that centers itself on the screen -->
+        <!-- Center dot: a small transparent widget that centers itself on the screen.
+             Hidden from the Widgets menu: the clock's "Show center dot" setting opens and closes it. -->
         <uap3:Extension Category="windows.appExtension">
           <uap3:AppExtension Name="microsoft.gameBarUIExtension"
                              Id="DotWidget"
@@ -87,10 +88,9 @@
                              PublicFolder="DotWidget">
             <uap3:Properties>
               <GameBarWidget Type="Standard">
-                <HomeMenuVisible>true</HomeMenuVisible>
+                <HomeMenuVisible>false</HomeMenuVisible>
                 <PinningSupported>true</PinningSupported>
                 <SettingsSupported AppExtensionId="ClockWidgetSettings" />
-                <FavoriteAfterInstall>true</FavoriteAfterInstall>
                 <Window>
                   <AllowForegroundTransparency>true</AllowForegroundTransparency>
                   <Size>

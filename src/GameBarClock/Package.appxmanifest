@@ -111,7 +111,7 @@
           <uap3:AppExtension Name="microsoft.gameBarUIExtension"
                              Id="ClockWidgetSettings"
                              DisplayName="Game Bar Clock settings"
-                             Description="Clock, stopwatch, hotkeys and center dot settings"
+                             Description="Clock, stopwatch and center dot settings"
                              PublicFolder="Widget">
             <uap3:Properties>
               <GameBarWidget Type="Settings">

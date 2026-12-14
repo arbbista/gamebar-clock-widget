@@ -18,7 +18,7 @@ namespace GameBarClock
     /// </summary>
     public sealed partial class SettingsPage : Page
     {
-        private static readonly string[] ButtonPlacements = { "Beside the stopwatch", "Below the stopwatch" };
+        private static readonly string[] ButtonPlacements = { "Buttons beside the stopwatch", "Buttons below the stopwatch" };
         // True until Load() runs: XAML raises ValueChanged/SelectionChanged while it builds the
         // controls, and those early events must not overwrite saved settings.
         private bool loading = true;
@@ -32,9 +32,6 @@ namespace GameBarClock
             FontCombo.ItemsSource = FontCatalog.Names;
             WeightCombo.ItemsSource = FontCatalog.WeightNames;
             ButtonsCombo.ItemsSource = ButtonPlacements;
-            ModifiersCombo.ItemsSource = HotkeyUtil.ModifierSets;
-            StartKeyCombo.ItemsSource = HotkeyUtil.KeyNames;
-            ResetKeyCombo.ItemsSource = HotkeyUtil.KeyNames;
             BuildSwatches();
             Loaded += SettingsPage_Loaded;
         }
@@ -108,15 +105,9 @@ namespace GameBarClock
                 ColorUtil.TryParse(hex, out color);
                 var swatch = new Button
                 {
-                    Width = 28,
-                    Height = 28,
-                    MinWidth = 0,
-                    MinHeight = 0,
-                    Padding = new Thickness(0),
-                    CornerRadius = new CornerRadius(14),
+                    Style = (Style)Resources["GbSwatchStyle"],
                     Background = new SolidColorBrush(color),
                     BorderBrush = new SolidColorBrush(Color.FromArgb(120, 128, 128, 128)),
-                    BorderThickness = new Thickness(1),
                     Tag = hex,
                 };
                 ToolTipService.SetToolTip(swatch, hex);
@@ -138,19 +129,15 @@ namespace GameBarClock
                 TimerSizeSlider.Value = s.TimerSize;
                 ColorBox.Text = s.Color;
                 BackgroundSlider.Value = s.BackgroundOpacity;
-                Use24hToggle.IsOn = s.Use24h;
-                SecondsToggle.IsOn = s.ShowSeconds;
-                StopwatchToggle.IsOn = s.StopwatchEnabled;
-                TenthsToggle.IsOn = s.ShowTenths;
+                Use24hToggle.IsChecked = s.Use24h;
+                SecondsToggle.IsChecked = s.ShowSeconds;
+                StopwatchToggle.IsChecked = s.StopwatchEnabled;
+                TenthsToggle.IsChecked = s.ShowTenths;
                 ButtonsCombo.SelectedIndex = s.ButtonsBeside ? 0 : 1;
-                HideButtonsToggle.IsOn = s.HideButtonsWhilePlaying;
-                HotkeysToggle.IsOn = s.HotkeysEnabled;
-                ModifiersCombo.SelectedItem = Array.IndexOf(HotkeyUtil.ModifierSets, s.HotkeyModifiers) >= 0 ? s.HotkeyModifiers : HotkeyUtil.ModifierSets[0];
-                StartKeyCombo.SelectedItem = Array.IndexOf(HotkeyUtil.KeyNames, s.StartPauseKey) >= 0 ? s.StartPauseKey : "S";
-                ResetKeyCombo.SelectedItem = Array.IndexOf(HotkeyUtil.KeyNames, s.ResetKey) >= 0 ? s.ResetKey : "R";
-                DotToggle.IsOn = s.DotEnabled;
+                HideButtonsToggle.IsChecked = s.HideButtonsWhilePlaying;
+                DotToggle.IsChecked = s.DotEnabled;
                 DotSizeSlider.Value = s.DotSize;
-                DotOutlineToggle.IsOn = s.DotOutline;
+                DotOutlineToggle.IsChecked = s.DotOutline;
                 DotOffsetXSlider.Value = s.DotOffsetX;
                 DotOffsetYSlider.Value = s.DotOffsetY;
             }
@@ -180,19 +167,15 @@ namespace GameBarClock
                 s.Color = "#" + ColorBox.Text.Trim().TrimStart('#').ToUpperInvariant();
             }
             s.BackgroundOpacity = (int)Math.Round(BackgroundSlider.Value);
-            s.Use24h = Use24hToggle.IsOn;
-            s.ShowSeconds = SecondsToggle.IsOn;
-            s.StopwatchEnabled = StopwatchToggle.IsOn;
-            s.ShowTenths = TenthsToggle.IsOn;
+            s.Use24h = IsOn(Use24hToggle);
+            s.ShowSeconds = IsOn(SecondsToggle);
+            s.StopwatchEnabled = IsOn(StopwatchToggle);
+            s.ShowTenths = IsOn(TenthsToggle);
             s.ButtonsBeside = ButtonsCombo.SelectedIndex != 1;
-            s.HideButtonsWhilePlaying = HideButtonsToggle.IsOn;
-            s.HotkeysEnabled = HotkeysToggle.IsOn;
-            s.HotkeyModifiers = ModifiersCombo.SelectedItem as string ?? s.HotkeyModifiers;
-            s.StartPauseKey = StartKeyCombo.SelectedItem as string ?? s.StartPauseKey;
-            s.ResetKey = ResetKeyCombo.SelectedItem as string ?? s.ResetKey;
-            s.DotEnabled = DotToggle.IsOn;
+            s.HideButtonsWhilePlaying = IsOn(HideButtonsToggle);
+            s.DotEnabled = IsOn(DotToggle);
             s.DotSize = Math.Round(DotSizeSlider.Value);
-            s.DotOutline = DotOutlineToggle.IsOn;
+            s.DotOutline = IsOn(DotOutlineToggle);
             s.DotOffsetX = (int)Math.Round(DotOffsetXSlider.Value);
             s.DotOffsetY = (int)Math.Round(DotOffsetYSlider.Value);
             return s;
@@ -218,46 +201,34 @@ namespace GameBarClock
 
         private void UpdateLabels(ClockSettings s)
         {
-            ClockSizeSlider.Header = "Clock size: " + s.ClockSize + " px";
-            TimerSizeSlider.Header = "Stopwatch size: " + s.TimerSize + " px";
-            BackgroundSlider.Header = "Background opacity: " + s.BackgroundOpacity + "%";
-            DotSizeSlider.Header = "Dot size: " + s.DotSize + " px";
-            DotOffsetXSlider.Header = "Nudge left or right: " + NudgeText(s.DotOffsetX, "right", "left");
-            DotOffsetYSlider.Header = "Nudge up or down: " + NudgeText(s.DotOffsetY, "down", "up");
-            DotSizeSlider.IsEnabled = s.DotEnabled;
-            DotOutlineToggle.IsEnabled = s.DotEnabled;
-            DotOffsetXSlider.IsEnabled = s.DotEnabled;
-            DotOffsetYSlider.IsEnabled = s.DotEnabled;
+            ClockSizeValue.Text = s.ClockSize + " px";
+            TimerSizeValue.Text = s.TimerSize + " px";
+            BackgroundValue.Text = s.BackgroundOpacity + "%";
+            DotSizeValue.Text = s.DotSize + " px";
+            DotOffsetXValue.Text = NudgeText(s.DotOffsetX, "right", "left");
+            DotOffsetYValue.Text = NudgeText(s.DotOffsetY, "down", "up");
 
-            // Stopwatch options (and its hotkeys) only matter while the stopwatch is shown.
+            // Section options only matter while that part is shown.
             bool stopwatch = s.StopwatchEnabled;
             TimerSizeSlider.IsEnabled = stopwatch;
             TenthsToggle.IsEnabled = stopwatch;
             ButtonsCombo.IsEnabled = stopwatch;
             HideButtonsToggle.IsEnabled = stopwatch;
-            HotkeysToggle.IsEnabled = stopwatch;
+            StopwatchSection.Opacity = stopwatch ? 1 : 0.5;
 
-            bool on = s.HotkeysEnabled && stopwatch;
-            ModifiersCombo.IsEnabled = on;
-            StartKeyCombo.IsEnabled = on;
-            ResetKeyCombo.IsEnabled = on;
-            if (!stopwatch)
-            {
-                HotkeyHint.Text = "The stopwatch is hidden, so its hotkeys are off and the keys go to your game.";
-            }
-            else if (!on)
-            {
-                HotkeyHint.Text = "Hotkeys are off. Open Game Bar (Win+G) to use the buttons.";
-            }
-            else if (s.StartPauseKey == s.ResetKey)
-            {
-                HotkeyHint.Text = "Pick two different keys. Reset is off until you do.";
-            }
-            else
-            {
-                HotkeyHint.Text = "Start or pause: " + s.HotkeyModifiers + "+" + s.StartPauseKey
-                    + "\nReset: " + s.HotkeyModifiers + "+" + s.ResetKey;
-            }
+            bool dot = s.DotEnabled;
+            DotSizeSlider.IsEnabled = dot;
+            DotOutlineToggle.IsEnabled = dot;
+            DotOffsetXSlider.IsEnabled = dot;
+            DotOffsetYSlider.IsEnabled = dot;
+            CenterDotButton.IsEnabled = dot;
+            ResetNudgeButton.IsEnabled = dot;
+            DotSection.Opacity = dot ? 1 : 0.5;
+        }
+
+        private static bool IsOn(ToggleButton toggle)
+        {
+            return toggle.IsChecked == true;
         }
 
         private static string NudgeText(int value, string positive, string negative)
@@ -284,17 +255,23 @@ namespace GameBarClock
             SaveFromControls();
         }
 
-        private void Toggle_Toggled(object sender, RoutedEventArgs e)
+        private void Toggle_Click(object sender, RoutedEventArgs e)
         {
+            var toggle = sender as ToggleButton;
+            if (toggle != null)
+            {
+                Log.Info("Settings: " + toggle.Name + " " + (IsOn(toggle) ? "on" : "off"));
+            }
             SaveFromControls();
         }
 
-        private void DotToggle_Toggled(object sender, RoutedEventArgs e)
+        private void DotToggle_Click(object sender, RoutedEventArgs e)
         {
             SaveFromControls();
             if (!loading)
             {
-                var ignored = SyncDotWindowAsync(DotToggle.IsOn, "Show center dot switched " + (DotToggle.IsOn ? "on" : "off"));
+                bool on = IsOn(DotToggle);
+                var ignored = SyncDotWindowAsync(on, "Center dot switched " + (on ? "on" : "off"));
             }
         }
 
@@ -314,7 +291,7 @@ namespace GameBarClock
                 bool ok = await DotLauncher.OpenAsync(widget, reason);
                 DotStatus.Text = ok
                     ? "The dot is open. Click the pin on it so it stays on screen during games."
-                    : "Game Bar didn't open the dot. Try the switch again; the log has details.";
+                    : "Game Bar didn't open the dot. Try the Center dot button again; the log has details.";
             }
             else
             {
@@ -343,10 +320,10 @@ namespace GameBarClock
             DotStatus.Visibility = Visibility.Visible;
             if (!DotCommands.IsDotOpen)
             {
-                if (!DotToggle.IsOn)
+                if (!IsOn(DotToggle))
                 {
                     Log.Info("Center dot: center requested while the dot is switched off");
-                    DotStatus.Text = "Turn on Show center dot first.";
+                    DotStatus.Text = "Turn on Center dot at the top first.";
                     return;
                 }
                 // Switched on but closed (for example with Game Bar's X): opening it also centers it.

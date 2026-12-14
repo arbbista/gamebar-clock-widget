@@ -20,10 +20,6 @@ namespace GameBarClock
         public bool ShowTenths = false;
         public bool ButtonsBeside = true;
         public bool HideButtonsWhilePlaying = true;
-        public bool HotkeysEnabled = true;
-        public string HotkeyModifiers = "Ctrl+Alt";
-        public string StartPauseKey = "S";
-        public string ResetKey = "R";
 
         // Center dot (shown by the separate "Center dot" widget)
         public bool DotEnabled = true;
@@ -43,8 +39,7 @@ namespace GameBarClock
                 + " weight=" + Weight + " clock=" + ClockSize + " timer=" + TimerSize
                 + " color=" + Color + " bg=" + BackgroundOpacity + "% 24h=" + Use24h
                 + " secs=" + ShowSeconds + " stopwatch=" + StopwatchEnabled + " tenths=" + ShowTenths + " beside=" + ButtonsBeside
-                + " hideBtns=" + HideButtonsWhilePlaying + " hotkeys=" + HotkeysEnabled
-                + " " + HotkeyModifiers + "+" + StartPauseKey + "/" + ResetKey
+                + " hideBtns=" + HideButtonsWhilePlaying
                 + " dot=" + DotEnabled + " size=" + DotSize + " outline=" + DotOutline
                 + " offset=" + DotOffsetX + "," + DotOffsetY;
         }
@@ -118,10 +113,6 @@ namespace GameBarClock
                 s.ShowTenths = Get(v, "ShowTenths", s.ShowTenths);
                 s.ButtonsBeside = Get(v, "ButtonsBeside", s.ButtonsBeside);
                 s.HideButtonsWhilePlaying = Get(v, "HideButtonsWhilePlaying", s.HideButtonsWhilePlaying);
-                s.HotkeysEnabled = Get(v, "HotkeysEnabled", s.HotkeysEnabled);
-                s.HotkeyModifiers = Get(v, "HotkeyModifiers", s.HotkeyModifiers);
-                s.StartPauseKey = Get(v, "StartPauseKey", s.StartPauseKey);
-                s.ResetKey = Get(v, "ResetKey", s.ResetKey);
                 s.DotEnabled = Get(v, "DotEnabled", s.DotEnabled);
                 s.DotSize = Get(v, "DotSize", s.DotSize);
                 s.DotOutline = Get(v, "DotOutline", s.DotOutline);
@@ -152,10 +143,11 @@ namespace GameBarClock
             v[Prefix + "ShowTenths"] = s.ShowTenths;
             v[Prefix + "ButtonsBeside"] = s.ButtonsBeside;
             v[Prefix + "HideButtonsWhilePlaying"] = s.HideButtonsWhilePlaying;
-            v[Prefix + "HotkeysEnabled"] = s.HotkeysEnabled;
-            v[Prefix + "HotkeyModifiers"] = s.HotkeyModifiers;
-            v[Prefix + "StartPauseKey"] = s.StartPauseKey;
-            v[Prefix + "ResetKey"] = s.ResetKey;
+            // Hotkeys were removed in 1.0.6; drop their old saved values.
+            foreach (string old in new[] { "HotkeysEnabled", "HotkeyModifiers", "StartPauseKey", "ResetKey" })
+            {
+                v.Remove(Prefix + old);
+            }
             v[Prefix + "DotEnabled"] = s.DotEnabled;
             v[Prefix + "DotSize"] = s.DotSize;
             v[Prefix + "DotOutline"] = s.DotOutline;

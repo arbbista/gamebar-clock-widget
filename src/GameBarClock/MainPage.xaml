@@ -14,9 +14,8 @@
         <TextBlock TextWrapping="Wrap" Text="1. Press Win+G to open Game Bar." />
         <TextBlock TextWrapping="Wrap" Text="2. Open the Widgets menu and choose Clock and stopwatch." />
         <TextBlock TextWrapping="Wrap" Text="3. Pin the widget so it stays on screen while you play." />
-        <TextBlock TextWrapping="Wrap" Text="4. Use the gear on the widget to change font, sizes, colors and hotkeys." />
-        <TextBlock TextWrapping="Wrap" Text="Default hotkeys: Ctrl+Alt+S starts or pauses the stopwatch, Ctrl+Alt+R resets it." />
-        <TextBlock TextWrapping="Wrap" Text="For a dot in the middle of the screen, open the clock's settings (gear), turn on Show center dot, then click the pin on the dot." />
+        <TextBlock TextWrapping="Wrap" Text="4. Use the gear on the widget to change font, sizes and colors, and to turn the stopwatch and center dot on or off." />
+        <TextBlock TextWrapping="Wrap" Text="For a dot in the middle of the screen, open the clock's settings (gear), press Center dot at the top, then click the pin on the dot." />
         <Button
             Margin="0,8,0,0"
             Click="OpenLogs_Click"

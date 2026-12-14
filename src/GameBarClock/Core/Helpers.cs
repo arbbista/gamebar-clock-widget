@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Windows.System;
 using Windows.UI;
 using Windows.UI.Text;
 using Windows.UI.Xaml.Media;
@@ -92,50 +91,6 @@ namespace GameBarClock
             }
             color = Color.FromArgb(255, (byte)(value >> 16), (byte)(value >> 8), (byte)value);
             return true;
-        }
-    }
-
-    public static class HotkeyUtil
-    {
-        public static readonly string[] ModifierSets = { "Ctrl+Alt", "Ctrl+Shift", "Alt+Shift", "Ctrl+Alt+Shift" };
-        public static readonly string[] KeyNames = BuildKeyNames();
-
-        private static string[] BuildKeyNames()
-        {
-            var keys = new List<string>();
-            for (char c = 'A'; c <= 'Z'; c++) keys.Add(c.ToString());
-            for (char c = '0'; c <= '9'; c++) keys.Add(c.ToString());
-            for (int i = 1; i <= 12; i++) keys.Add("F" + i);
-            return keys.ToArray();
-        }
-
-        public static List<VirtualKey> ParseModifiers(string modifiers)
-        {
-            var list = new List<VirtualKey>();
-            foreach (string part in (modifiers ?? "").Split('+'))
-            {
-                switch (part.Trim().ToLowerInvariant())
-                {
-                    case "ctrl": list.Add(VirtualKey.Control); break;
-                    case "alt": list.Add(VirtualKey.Menu); break;
-                    case "shift": list.Add(VirtualKey.Shift); break;
-                }
-            }
-            return list;
-        }
-
-        public static bool TryParseKey(string name, out VirtualKey key)
-        {
-            key = VirtualKey.None;
-            if (string.IsNullOrEmpty(name))
-            {
-                return false;
-            }
-            if (name.Length == 1 && char.IsDigit(name[0]))
-            {
-                name = "Number" + name;
-            }
-            return Enum.TryParse(name, out key);
         }
     }
 }

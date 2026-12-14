@@ -2,4 +2,12 @@
     x:Class="GameBarClock.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:GameBarClock" />
+    xmlns:local="using:GameBarClock">
+    <Application.Resources>
+        <!--
+            Windows 11 styles for standard controls. The clock and dot widgets use their own
+            explicit styles, so this mainly changes the settings window.
+        -->
+        <controls:XamlControlsResources xmlns:controls="using:Microsoft.UI.Xaml.Controls" ControlsResourcesVersion="Version2" />
+    </Application.Resources>
+</Application>
